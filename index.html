@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Struktur Kelas — Portal Anggota</title>
+<meta name="description" content="Portal kelas: struktur pengurus, biodata anggota, galeri kegiatan, dan profil kelas dalam satu halaman." />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --panel:#121214; --panel-2:#191919; --line:#2a2418;
+  --gold:#d4af37; --gold-2:#f3dd8e; --gold-dim:#8c7326;
+  --fg:#f2efe6; --muted:#9b9384; --danger:#e0644f; --r:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1b1710 0%,var(--bg) 60%);color:var(--fg);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",serif;letter-spacing:.01em;margin:0}
+.gold{background:linear-gradient(120deg,var(--gold-dim),var(--gold-2) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px 80px}
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(10,10,11,.8);border-bottom:1px solid var(--line)}
+.top .in{max-width:1000px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.brand{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700}
+.spacer{flex:1}
+.badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);color:var(--gold);padding:5px 10px;border-radius:999px}
+button,.btn{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:10px;padding:9px 14px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);transition:.18s}
+button:hover{border-color:var(--gold-dim)}
+.btn-gold{background:linear-gradient(120deg,var(--gold-dim),var(--gold));color:#17130a;border:none}
+.btn-gold:hover{filter:brightness(1.08)}
+.btn-ghost{background:transparent}
+.btn-danger{background:transparent;color:var(--danger);border-color:#43241f}
+.hero{text-align:center;padding:56px 0 30px}
+.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05}
+.hero p{color:var(--muted);max-width:560px;margin:14px auto 0;font-size:15px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);margin:26px 0}
+.card{background:linear-gradient(180deg,var(--panel),#0e0e0f);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+section{margin-top:34px}
+.sechead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sechead h2{font-size:26px}
+label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+input,textarea,select{width:100%;font:inherit;font-size:14px;background:#0d0d0e;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold-dim)}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+.grid{display:grid;gap:14px}
+@media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.member{display:flex;gap:14px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#222;border:1px solid var(--gold-dim);flex:none}
+.mname{font-weight:600}
+.mrole{font-size:12px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.mbio{font-size:13px;color:var(--muted);margin-top:4px}
+.acts{display:flex;gap:6px;margin-left:auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gitem{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3}
+.gitem img{width:100%;height:100%;object-fit:cover;display:block}
+.gcap{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.gdel{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
+.empty{color:var(--muted);font-size:14px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:18px;z-index:50}
+.modal .card{width:100%;max-width:440px;max-height:88vh;overflow:auto}
+.hidden{display:none!important}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--gold-dim);color:var(--gold-2);padding:10px 16px;border-radius:999px;font-size:13px;z-index:99}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="brand gold" id="brandName">Kelas</span>
+  <span class="spacer"></span>
+  <span class="badge" id="roleBadge">Tamu</span>
+  <button id="authBtn" class="btn-gold">Login</button>
+</div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 class="gold" id="heroTitle">Struktur Kelas</h1>
+    <p id="heroSub">Portal resmi kelas — profil, pengurus, biodata, dan dokumentasi kegiatan.</p>
+  </div>
+  <div class="rule"></div>
+
+  <section id="about">
+    <div class="sechead"><h2 class="gold">Tentang Kelas</h2><span class="spacer"></span>
+      <button class="member-only hidden" id="editAbout">Edit</button></div>
+    <div class="card"><p id="aboutText" style="line-height:1.8;color:#d9d3c6;margin:0;white-space:pre-wrap"></p></div>
+  </section>
+
+  <section id="struktur">
+    <div class="sechead"><h2 class="gold">Struktur Kelas</h2><span class="spacer"></span>
+      <button class="member-only hidden btn-gold" id="addMember">+ Tambah Anggota</button></div>
+    <div class="grid" id="memberList"></div>
+  </section>
+
+  <section id="galeri">
+    <div class="sechead"><h2 class="gold">Galeri Kegiatan</h2><span class="spacer"></span>
+      <button class="member-only hidden btn-gold" id="addPhoto">+ Upload Foto</button></div>
+    <div class="gal" id="galleryList"></div>
+  </section>
+
+  <footer>Data tersimpan otomatis di perangkat ini. <span id="fbNote"></span></footer>
+</div>
+
+<!-- MODALS -->
+<div class="modal hidden" id="mAuth"><div class="card">
+  <h2 class="gold" style="font-size:26px">Masuk</h2>
+  <p class="note" style="margin-top:4px">Anggota dapat mengedit isi website. Tamu hanya melihat.</p>
+  <div style="margin-top:16px"><label>Nama</label><input id="authName" placeholder="Nama kamu"></div>
+  <div style="margin-top:12px"><label>Kode Anggota (opsional)</label><input id="authCode" type="password" placeholder="Kosongkan untuk masuk sebagai tamu"></div>
+  <div class="note">Kode anggota default: <b style="color:var(--gold)">kelas2026</b></div>
+  <div style="display:flex;gap:8px;margin-top:18px">
+    <button class="btn-gold" id="doLogin" style="flex:1">Masuk</button>
+    <button class="btn-ghost" data-close>Batal</button>
+  </div>
+</div></div>
+
+<div class="modal hidden" id="mAbout"><div class="card">
+  <h2 class="gold" style="font-size:26px">Edit Tentang Kelas</h2>
+  <div style="margin-top:14px"><label>Nama Kelas</label><input id="fClass"></div>
+  <div style="margin-top:12px"><label>Tagline</label><input id="fTagline"></div>
+  <div style="margin-top:12px"><label>Deskripsi</label><textarea id="fAbout"></textarea></div>
+  <div style="display:flex;gap:8px;margin-top:18px"><button class="btn-gold" id="saveAbout" style="flex:1">Simpan</button><button class="btn-ghost" data-close>Batal</button></div>
+</div></div>
+
+<div class="modal hidden" id="mMember"><div class="card">
+  <h2 class="gold" style="font-size:26px" id="mMemberTitle">Tambah Anggota</h2>
+  <div style="display:flex;gap:14px;align-items:center;margin-top:16px">
+    <img class="ava" id="pvAva" alt="Pratinjau foto profil" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>">
+    <div><label>Foto Profil</label><input type="file" accept="image/*" id="fPhoto"></div>
+  </div>
+  <div style="margin-top:12px"><label>Nama Lengkap</label><input id="fName"></div>
+  <div style="margin-top:12px"><label>Jabatan</label><input id="fRole" placeholder="Ketua Kelas / Sekretaris / Anggota"></div>
+  <div style="margin-top:12px"><label>TTL</label><input id="fBirth" placeholder="Jakarta, 1 Januari 2008"></div>
+  <div style="margin-top:12px"><label>Hobi</label><input id="fHobby"></div>
+  <div style="margin-top:12px"><label>Kontak / IG</label><input id="fContact"></div>
+  <div style="margin-top:12px"><label>Biodata Singkat</label><textarea id="fBio" style="min-height:80px"></textarea></div>
+  <div style="display:flex;gap:8px;margin-top:18px"><button class="btn-gold" id="saveMember" style="flex:1">Simpan</button><button class="btn-ghost" data-close>Batal</button></div>
+</div></div>
+
+<div class="modal hidden" id="mPhoto"><div class="card">
+  <h2 class="gold" style="font-size:26px">Upload Foto Kegiatan</h2>
+  <div style="margin-top:14px"><label>Pilih Foto</label><input type="file" accept="image/*" id="gFile"></div>
+  <div style="margin-top:12px"><label>Keterangan</label><input id="gCap" placeholder="Contoh: Class meeting 2026"></div>
+  <div style="display:flex;gap:8px;margin-top:18px"><button class="btn-gold" id="savePhoto" style="flex:1">Upload</button><button class="btn-ghost" data-close>Batal</button></div>
+</div></div>
+
+<script>
+/* =====================================================================
+   PENYIMPANAN DATA
+   Saat ini memakai localStorage (data tetap ada setelah refresh).
+   Untuk pindah ke Firebase (Firestore + Storage), cukup ganti isi
+   fungsi DB.load / DB.save / Files.upload di bawah — struktur data sama.
+   ===================================================================== */
+const KEY='kelas_app_v1';
+const DEFAULT={
+  profile:{className:'Kelas XII IPA 1',tagline:'Portal resmi kelas — profil, pengurus, biodata, dan dokumentasi kegiatan.',
+    about:'Tulis cerita kelas kalian di sini: sejarah singkat, jumlah anggota, wali kelas, motto, dan hal-hal yang membuat kelas ini berbeda.'},
+  members:[
+    {id:'m1',name:'Nama Ketua',role:'Ketua Kelas',birth:'',hobby:'',contact:'',bio:'Memimpin dan mengoordinasi seluruh kegiatan kelas.',photo:''},
+    {id:'m2',name:'Nama Sekretaris',role:'Sekretaris',birth:'',hobby:'',contact:'',bio:'Mencatat agenda dan notulen kegiatan kelas.',photo:''},
+    {id:'m3',name:'Nama Bendahara',role:'Bendahara',birth:'',hobby:'',contact:'',bio:'Mengelola kas dan laporan keuangan kelas.',photo:''}
+  ],
+  gallery:[]
+};
+const DB={
+  load(){ try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)} },
+  save(d){ localStorage.setItem(KEY,JSON.stringify(d)) }
+};
+const Files={ upload:(file)=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)}) };
+
+let state=DB.load();
+let session=JSON.parse(localStorage.getItem(KEY+'_session')||'null');
+let editingId=null,pendingPhoto='';
+const MEMBER_CODE='kelas2026';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const persist=()=>DB.save(state);
+const isMember=()=>session&&session.role==='member';
+const AVA=n=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112"><rect width="112" height="112" fill="#1b1710"/><text x="50%" y="57%" font-family="serif" font-size="44" fill="#d4af37" text-anchor="middle">${(n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const open=id=>$(id).classList.remove('hidden'), close=id=>$(id).classList.add('hidden');
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.add('hidden'));
+
+function render(){
+  const p=state.profile;
+  $('#brandName').textContent=p.className; $('#heroTitle').textContent=p.className;
+  $('#heroSub').textContent=p.tagline; $('#aboutText').textContent=p.about;
+  document.title=p.className+' — Struktur Kelas';
+  $('#roleBadge').textContent=session?(isMember()?'Anggota · '+session.name:'Tamu · '+session.name):'Tamu';
+  $('#authBtn').textContent=session?'Keluar':'Login';
+  $$('.member-only').forEach(el=>el.classList.toggle('hidden',!isMember()));
+
+  $('#memberList').innerHTML=state.members.length?state.members.map(m=>`
+    <div class="member">
+      <img class="ava" src="${m.photo||AVA(m.name)}" alt="Foto ${esc(m.name)}">
+      <div style="min-width:0">
+        <div class="mrole">${esc(m.role)}</div>
+        <div class="mname">${esc(m.name)}</div>
+        <div class="mbio">${esc([m.bio,m.birth,m.hobby,m.contact].filter(Boolean).join(' · '))}</div>
+      </div>
+      ${isMember()?`<div class="acts"><button data-edit="${m.id}">Edit</button><button class="btn-danger" data-del="${m.id}">Hapus</button></div>`:''}
+    </div>`).join(''):'<div class="empty">Belum ada anggota. Login sebagai anggota untuk menambah.</div>';
+
+  $('#galleryList').innerHTML=state.gallery.length?state.gallery.map(g=>`
+    <figure class="gitem" style="margin:0">
+      <img src="${g.url}" alt="${esc(g.caption)||'Foto kegiatan kelas'}" loading="lazy">
+      ${g.caption?`<figcaption class="gcap">${esc(g.caption)}</figcaption>`:''}
+      ${isMember()?`<button class="btn-danger gdel" data-gdel="${g.id}">Hapus</button>`:''}
+    </figure>`).join(''):'<div class="empty" style="grid-column:1/-1">Belum ada foto kegiatan.</div>';
+
+  $$('[data-edit]').forEach(b=>b.onclick=()=>openMember(b.dataset.edit));
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Hapus anggota ini?')){state.members=state.members.filter(m=>m.id!==b.dataset.del);persist();render();toast('Anggota dihapus')}});
+  $$('[data-gdel]').forEach(b=>b.onclick=()=>{if(confirm('Hapus foto ini?')){state.gallery=state.gallery.filter(g=>g.id!==b.dataset.gdel);persist();render();toast('Foto dihapus')}});
+}
+
+/* AUTH */
+$('#authBtn').onclick=()=>{
+  if(session){session=null;localStorage.removeItem(KEY+'_session');render();toast('Berhasil keluar');return}
+  $('#authName').value='';$('#authCode').value='';open('#mAuth');
+};
+$('#doLogin').onclick=()=>{
+  const name=$('#authName').value.trim()||'Tanpa Nama';
+  const code=$('#authCode').value.trim();
+  if(code&&code!==MEMBER_CODE){toast('Kode anggota salah');return}
+  session={name,role:code===MEMBER_CODE?'member':'guest'};
+  localStorage.setItem(KEY+'_session',JSON.stringify(session));
+  close('#mAuth');render();toast(isMember()?'Masuk sebagai Anggota':'Masuk sebagai Tamu');
+};
+
+/* ABOUT */
+$('#editAbout').onclick=()=>{const p=state.profile;$('#fClass').value=p.className;$('#fTagline').value=p.tagline;$('#fAbout').value=p.about;open('#mAbout')};
+$('#saveAbout').onclick=()=>{state.profile={className:$('#fClass').value.trim()||'Kelas',tagline:$('#fTagline').value.trim(),about:$('#fAbout').value.trim()};persist();close('#mAbout');render();toast('Tentang kelas diperbarui')};
+
+/* MEMBERS */
+function openMember(id){
+  editingId=id||null;pendingPhoto='';
+  const m=id?state.members.find(x=>x.id===id):{};
+  $('#mMemberTitle').textContent=id?'Edit Anggota':'Tambah Anggota';
+  ['fName','fRole','fBirth','fHobby','fContact','fBio'].forEach(k=>$('#'+k).value='');
+  $('#fPhoto').value='';
+  if(id){$('#fName').value=m.name||'';$('#fRole').value=m.role||'';$('#fBirth').value=m.birth||'';$('#fHobby').value=m.hobby||'';$('#fContact').value=m.contact||'';$('#fBio').value=m.bio||'';pendingPhoto=m.photo||''}
+  $('#pvAva').src=pendingPhoto||AVA($('#fName').value);
+  open('#mMember');
+}
+$('#addMember').onclick=()=>openMember(null);
+$('#fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=await Files.upload(f);$('#pvAva').src=pendingPhoto};
+$('#saveMember').onclick=()=>{
+  const data={name:$('#fName').value.trim(),role:$('#fRole').value.trim()||'Anggota',birth:$('#fBirth').value.trim(),hobby:$('#fHobby').value.trim(),contact:$('#fContact').value.trim(),bio:$('#fBio').value.trim(),photo:pendingPhoto};
+  if(!data.name){toast('Nama wajib diisi');return}
+  if(editingId){Object.assign(state.members.find(m=>m.id===editingId),data)}
+  else{state.members.push({id:'m'+Date.now(),...data})}
+  persist();close('#mMember');render();toast('Biodata tersimpan');
+};
+
+/* GALLERY */
+$('#addPhoto').onclick=()=>{$('#gFile').value='';$('#gCap').value='';open('#mPhoto')};
+$('#savePhoto').onclick=async()=>{
+  const f=$('#gFile').files[0];if(!f){toast('Pilih foto dulu');return}
+  const url=await Files.upload(f);
+  state.gallery.unshift({id:'g'+Date.now(),url,caption:$('#gCap').value.trim()});
+  try{persist()}catch(e){state.gallery.shift();toast('Penyimpanan penuh, hapus foto lama');return}
+  close('#mPhoto');render();toast('Foto diunggah');
+};
+
+render();
+</script>
+</body>
+  </html>
+
